@@ -52,6 +52,7 @@ jobs:
       QWEN_ENGINE_MODEL_NAME: ${{matrix.qwen_engine_model_name}}
     steps:
       - uses: actions/checkout@v3
+      - uses: ./.github/actions/free-disk-space
       - uses: actions/setup-python@v4
         with:
           python-version: "3.11"
@@ -79,6 +80,7 @@ jobs:
       REMOTE_REPO: semitechnologies/multi2vec-clip
     steps:
       - uses: actions/checkout@v3
+      - uses: ./.github/actions/free-disk-space
       - uses: actions/setup-python@v4
         with:
           python-version: "3.11"
