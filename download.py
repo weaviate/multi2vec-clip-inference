@@ -46,18 +46,13 @@ if qwen_engine_model_name is not None and qwen_engine_model_name != "":
 colpali_engine_model_name = os.getenv('COLPALI_ENGINE_MODEL_NAME')
 if colpali_engine_model_name is not None and colpali_engine_model_name != "":
   logging.info(f"Downloading colpali engine model {colpali_engine_model_name}")
-  # Later revisions use the transformers>=5.3 weight format, which colpali-engine 0.3.13 can't load.
-  revision = {
-    "ModernVBERT/modernvbert-embed": "a24fee187c5ae7f354150ac87e6e874d25d512d5",
-  }.get(colpali_engine_model_name)
   cache_dir_processor = './models/colpali_engine_processor'
-  processor = BiModernVBertProcessor.from_pretrained(colpali_engine_model_name, cache_dir=cache_dir_processor, revision=revision)
+  processor = BiModernVBertProcessor.from_pretrained(colpali_engine_model_name, cache_dir=cache_dir_processor)
   cache_dir_model = './models/colpali_engine_model'
-  model = BiModernVBert.from_pretrained(colpali_engine_model_name, cache_dir=cache_dir_model, revision=revision, trust_remote_code=True, dtype="auto", device_map="auto")
+  model = BiModernVBert.from_pretrained(colpali_engine_model_name, cache_dir=cache_dir_model, trust_remote_code=True, dtype="auto", device_map="auto")
 
   config = {
     "model_name" : colpali_engine_model_name,
-    "revision" : revision,
     "cache_dir" : cache_dir_model,
     "cache_dir_processor" : cache_dir_processor,
     "model_config": model.config.to_diff_dict()
