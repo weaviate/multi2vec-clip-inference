@@ -9,6 +9,9 @@ jobs:
   build:
     uses: ./.github/workflows/workflow-build.yaml
     secrets: inherit
+    permissions:
+      contents: read
+      id-token: write  # Docker Hub OIDC login in the called workflow
   gh-release:
     name: Create a GitHub Release
     if: startsWith(github.ref, 'refs/tags')
