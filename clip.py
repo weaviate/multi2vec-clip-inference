@@ -326,13 +326,18 @@ class ClipInferenceColPaliEngine:
 			model_name = f.read()
 			self.model_name = model_name
 
+		with open('./models/colpali_engine_model/config.json', 'r') as f:
+			revision = json.load(f).get("revision")
+
 		self.processor = BiModernVBertProcessor.from_pretrained(
 						self.model_name, 
 						cache_dir="./models/colpali_engine_processor",
+						revision=revision,
     )
 		self.model = BiModernVBert.from_pretrained(
 						self.model_name,
 						cache_dir="./models/colpali_engine_model",
+						revision=revision,
 						trust_remote_code=True,
 						dtype="auto",
 						device_map="auto",
