@@ -295,7 +295,7 @@ class ClipInferenceSigCLIP:
 		if payload.texts:
 			with self.lock, torch.no_grad():
 				inputs = self.processor(text=payload.texts, return_tensors="pt", padding=True, truncation=True).to(self.device)
-				text_vectors = self.model.get_text_features(**inputs).to(self.device).tolist()
+				text_vectors = self.model.get_text_features(**inputs).pooler_output.tolist()
 
 		image_vectors = []
 		if payload.images:
@@ -303,7 +303,7 @@ class ClipInferenceSigCLIP:
 				image_files = [_parse_image(image) for image in payload.images]
 				for img in image_files:
 					inputs = self.processor(images=[img], return_tensors="pt").to(self.device)
-					image_vectors.append(self.model.get_image_features(**inputs).to(self.device).tolist()[0])
+					image_vectors.append(self.model.get_image_features(**inputs).pooler_output.tolist()[0])
 
 		return ClipResult(
 			text_vectors=text_vectors,
@@ -326,18 +326,13 @@ class ClipInferenceColPaliEngine:
 			model_name = f.read()
 			self.model_name = model_name
 
-		with open('./models/colpali_engine_model/config.json', 'r') as f:
-			revision = json.load(f).get("revision")
-
 		self.processor = BiModernVBertProcessor.from_pretrained(
 						self.model_name, 
 						cache_dir="./models/colpali_engine_processor",
-						revision=revision,
     )
 		self.model = BiModernVBert.from_pretrained(
 						self.model_name,
 						cache_dir="./models/colpali_engine_model",
-						revision=revision,
 						trust_remote_code=True,
 						dtype="auto",
 						device_map="auto",
