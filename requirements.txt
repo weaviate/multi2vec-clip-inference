@@ -1,6 +1,6 @@
 transformers==5.26.0
 transformers[sentencepiece]==5.26.0
-fastapi==0.165.1
+fastapi==0.165.2
 uvicorn==0.55.0
 nltk==3.10.4
 torch==2.13.0
