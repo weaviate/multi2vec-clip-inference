@@ -14,7 +14,7 @@ function main() {
 }
 
 function init() {
-  docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
+  docker run --rm --privileged tonistiigi/binfmt:qemu-v10.0.4 --install arm64
   docker buildx create --use
 }
 
