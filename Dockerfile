@@ -17,6 +17,7 @@ ARG SIGLIP_MODEL_NAME
 ARG COLPALI_ENGINE_MODEL_NAME
 ARG QWEN_ENGINE_MODEL_NAME
 COPY qwen3_vl_embedding.py .
+COPY model_dir.py .
 COPY download.py .
 RUN ./download.py
 
