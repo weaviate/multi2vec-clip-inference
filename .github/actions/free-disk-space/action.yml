@@ -4,7 +4,7 @@ description: 'Removes preinstalled SDKs and tools that the runner image ships bu
 runs:
   using: composite
   steps:
-    - uses: insightsengineering/disk-space-reclaimer@v1
+    - uses: insightsengineering/disk-space-reclaimer@dae9fabcb8febe09f6585471948acf9dc9a57489 # v1.1.2
       with:
         android: true
         dotnet: true
