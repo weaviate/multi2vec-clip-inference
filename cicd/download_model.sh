@@ -52,7 +52,14 @@ else
   echo "Starting download of $MODEL_NAME..."
 fi
 
-rm -fr ./models
+# Each model gets its own directory, e.g. models-sentence-transformers-clip-ViT-B-32
+MODEL_DIR="models-${MODEL_NAME//\//-}"
+if [[ $PRETRAINED != "" ]]; then
+  MODEL_DIR="$MODEL_DIR-$PRETRAINED"
+fi
+export MODEL_DIR
+
+rm -fr "./$MODEL_DIR"
 
 echo "choice: $choice"
 
@@ -72,5 +79,8 @@ echo
 echo "=================================================="
 echo "Download complete!"
 echo "=================================================="
+echo
+echo "Run it with:"
+echo "  MODEL_DIR=$MODEL_DIR uvicorn app:app --host 0.0.0.0 --port 8000"
 
 exit 0

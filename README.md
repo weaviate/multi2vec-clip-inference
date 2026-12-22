@@ -43,10 +43,12 @@ Use [./cicd/download_model.sh](./cicd/download_model.sh) script to download a mo
 ./cicd/download_model.sh
 ```
 
-Start CLIP inference server:
+Each model is downloaded to its own `models-<model name>` directory, for example `models-sentence-transformers-clip-ViT-B-32`, so several models can be kept side by side.
+
+Start CLIP inference server, with `MODEL_DIR` set to the directory of the model to run:
 
 ```bash
-ENABLE_CUDA=1 uvicorn app:app --host 0.0.0.0 --port 8000
+MODEL_DIR=models-sentence-transformers-clip-ViT-B-32 ENABLE_CUDA=1 uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
 Run smoke tests:

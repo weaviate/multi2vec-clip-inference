@@ -4,6 +4,7 @@ from fastapi import FastAPI, Response, status
 from contextlib import asynccontextmanager
 from clip import Clip, ClipInput
 from meta import Meta
+from model_dir import MODEL_DIR, model_path
 
 
 
@@ -17,9 +18,12 @@ async def lifespan(app: FastAPI):
 	global clip
 	global meta_config
 
+	if not os.path.isdir(MODEL_DIR):
+		raise RuntimeError(f"Model directory {MODEL_DIR} not found, set MODEL_DIR to a downloaded model's directory")
+
 	def get_trust_remote_code() -> bool:
-		if os.path.exists("./models/trust_remote_code"):
-			with open("./models/trust_remote_code", "r") as f:
+		if os.path.exists(model_path("trust_remote_code")):
+			with open(model_path("trust_remote_code"), "r") as f:
 				trust_remote_code = f.read()
 				return trust_remote_code == "true"
 		return os.getenv("TRUST_REMOTE_CODE", False)

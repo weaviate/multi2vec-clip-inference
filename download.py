@@ -9,13 +9,14 @@ from colpali_engine.models import BiModernVBert, BiModernVBertProcessor
 from qwen3_vl_embedding import Qwen3VLEmbedder
 import open_clip
 import json
+from model_dir import MODEL_DIR, model_path
 
 logging.basicConfig(level=logging.INFO)
 
 def save_trust_remote_code(trust_remote_code: bool):
-  if not os.path.exists("./models"):
-    os.makedirs("./models")
-  with open(f"./models/trust_remote_code", "w") as f:
+  if not os.path.exists(MODEL_DIR):
+    os.makedirs(MODEL_DIR)
+  with open(model_path("trust_remote_code"), "w") as f:
     f.write(f"{trust_remote_code}")
 
 trust_remote_code = os.getenv("TRUST_REMOTE_CODE", False)
@@ -24,7 +25,7 @@ save_trust_remote_code(trust_remote_code)
 qwen_engine_model_name = os.getenv('QWEN_ENGINE_MODEL_NAME')
 if qwen_engine_model_name is not None and qwen_engine_model_name != "":
   logging.info(f"Downloading Qwen model {qwen_engine_model_name}")
-  cache_dir_model = './models/qwen3'
+  cache_dir_model = model_path("qwen3")
   embedder = Qwen3VLEmbedder(
     model_name_or_path=qwen_engine_model_name,
     cache_dir=cache_dir_model,
@@ -39,16 +40,16 @@ if qwen_engine_model_name is not None and qwen_engine_model_name != "":
   with open(os.path.join(cache_dir_model, "config.json"), 'w') as f:
     json.dump(config, f)
 
-  with open(f"./models/model_name", "w") as f:
+  with open(model_path("model_name"), "w") as f:
     f.write(f"{qwen_engine_model_name}")
   sys.exit(0)
 
 colpali_engine_model_name = os.getenv('COLPALI_ENGINE_MODEL_NAME')
 if colpali_engine_model_name is not None and colpali_engine_model_name != "":
   logging.info(f"Downloading colpali engine model {colpali_engine_model_name}")
-  cache_dir_processor = './models/colpali_engine_processor'
+  cache_dir_processor = model_path("colpali_engine_processor")
   processor = BiModernVBertProcessor.from_pretrained(colpali_engine_model_name, cache_dir=cache_dir_processor)
-  cache_dir_model = './models/colpali_engine_model'
+  cache_dir_model = model_path("colpali_engine_model")
   model = BiModernVBert.from_pretrained(colpali_engine_model_name, cache_dir=cache_dir_model, trust_remote_code=True, dtype="auto", device_map="auto")
 
   config = {
@@ -61,18 +62,18 @@ if colpali_engine_model_name is not None and colpali_engine_model_name != "":
   with open(os.path.join(cache_dir_model, "config.json"), 'w') as f:
     json.dump(config, f)
 
-  with open(f"./models/model_name", "w") as f:
+  with open(model_path("model_name"), "w") as f:
     f.write(f"{colpali_engine_model_name}")
   sys.exit(0)
 
 siglip_model_name = os.getenv('SIGLIP_MODEL_NAME')
 if siglip_model_name is not None and siglip_model_name != "":
-  cache_dir = "./models/siglip" 
+  cache_dir = model_path("siglip") 
   logging.info(f"Downloading siglip model {siglip_model_name}")
   model: SiglipModel = SiglipModel.from_pretrained(siglip_model_name)
   model.save_pretrained(save_directory=cache_dir)
   AutoProcessor.from_pretrained(siglip_model_name, cache_dir=cache_dir, trust_remote_code=trust_remote_code)
-  with open(f"./models/model_name", "w") as f:
+  with open(model_path("model_name"), "w") as f:
     f.write(f"{siglip_model_name}")
   sys.exit(0)
 
@@ -93,7 +94,7 @@ if open_clip_model_name is not None and open_clip_model_name != "" and open_clip
   logging.info(f"Checking if OPEN_CLIP model {open_clip_model_name} and pretrained {open_clip_pretrained} is a valid pair")
   check_model_and_pretrained(open_clip_model_name, open_clip_pretrained)
 
-  cache_dir = './models/openclip'
+  cache_dir = model_path("openclip")
   logging.info(f"Downloading OPEN_CLIP model {open_clip_model_name} with pretrained {open_clip_pretrained} to cache dir {cache_dir}")
   model, _, preprocess = open_clip.create_model_and_transforms(open_clip_model_name, pretrained=open_clip_pretrained, cache_dir=cache_dir)
   model_config = open_clip.get_model_config(open_clip_model_name)
@@ -133,15 +134,15 @@ if clip_model_name.startswith('openai/') or clip_model_type.lower() == "openai" 
     "Downloading OpenAI CLIP model {} from huggingface model hub".format(clip_model_name)
   )
   clip_model = CLIPModel.from_pretrained(clip_model_name)
-  clip_model.save_pretrained('./models/openai_clip')
+  clip_model.save_pretrained(model_path("openai_clip"))
   processor = CLIPProcessor.from_pretrained(clip_model_name)
-  processor.save_pretrained('./models/openai_clip_processor')
+  processor.save_pretrained(model_path("openai_clip_processor"))
 
 else:
   logging.info("Downloading text model {} from huggingface model hub".format(text_model_name))
   text_model = SentenceTransformer(text_model_name, trust_remote_code=trust_remote_code)
-  text_model.save('./models/text')
+  text_model.save(model_path("text"))
 
   logging.info("Downloading img model {} from huggingface model hub".format(clip_model_name))
   clip_model = SentenceTransformer(clip_model_name, trust_remote_code=trust_remote_code)
-  clip_model.save('./models/clip')
+  clip_model.save(model_path("clip"))

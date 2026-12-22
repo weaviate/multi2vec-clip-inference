@@ -17,6 +17,7 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 from torch.nn.functional import normalize
+from model_dir import model_path
 
 
 class ClipInput(BaseModel):
@@ -54,8 +55,8 @@ class ClipInferenceSentenceTransformers(ClipInferenceABS):
 		if cuda:
 			device = cuda_core
 
-		self.img_model = SentenceTransformer('./models/clip', device=device, trust_remote_code=trust_remote_code)
-		self.text_model = SentenceTransformer('./models/text', device=device, trust_remote_code=trust_remote_code)
+		self.img_model = SentenceTransformer(model_path("clip"), device=device, trust_remote_code=trust_remote_code)
+		self.text_model = SentenceTransformer(model_path("text"), device=device, trust_remote_code=trust_remote_code)
 
 	def vectorize(self, payload: ClipInput) -> ClipResult:
 		"""
@@ -113,8 +114,8 @@ class ClipInferenceOpenAI:
 		self.device = 'cpu'
 		if cuda:
 			self.device=cuda_core
-		self.clip_model = CLIPModel.from_pretrained('./models/openai_clip').to(self.device)
-		self.processor = CLIPProcessor.from_pretrained('./models/openai_clip_processor', use_fast=True)
+		self.clip_model = CLIPModel.from_pretrained(model_path("openai_clip")).to(self.device)
+		self.processor = CLIPProcessor.from_pretrained(model_path("openai_clip_processor"), use_fast=True)
 
 	def vectorize(self, payload: ClipInput) -> ClipResult:
 		"""
@@ -190,7 +191,7 @@ class ClipInferenceOpenCLIP:
 		if cuda:
 			self.device=cuda_core
 
-		cache_dir = './models/openclip'
+		cache_dir = model_path("openclip")
 		with open(path.join(cache_dir, "config.json")) as user_file:
 			config = json.load(user_file)
 
@@ -268,8 +269,8 @@ class ClipInferenceSigCLIP:
 		if cuda:
 			self.device=cuda_core
 
-		cache_dir = './models/siglip'
-		with open('./models/model_name', 'r') as f:
+		cache_dir = model_path("siglip")
+		with open(model_path("model_name"), 'r') as f:
 			model_name = f.read()
 			self.model_name = model_name
 
@@ -322,17 +323,17 @@ class ClipInferenceColPaliEngine:
 		if cuda:
 			self.device=cuda_core
 
-		with open('./models/model_name', 'r') as f:
+		with open(model_path("model_name"), 'r') as f:
 			model_name = f.read()
 			self.model_name = model_name
 
 		self.processor = BiModernVBertProcessor.from_pretrained(
 						self.model_name, 
-						cache_dir="./models/colpali_engine_processor",
+						cache_dir=model_path("colpali_engine_processor"),
     )
 		self.model = BiModernVBert.from_pretrained(
 						self.model_name,
-						cache_dir="./models/colpali_engine_model",
+						cache_dir=model_path("colpali_engine_model"),
 						trust_remote_code=True,
 						dtype="auto",
 						device_map="auto",
@@ -390,8 +391,8 @@ class ClipInferenceQwen3:
 	def __init__(self):
 		self.lock = Lock()
 		# device is automatically chosen by Qwen3
-		cache_dir = './models/qwen3'
-		with open('./models/model_name', 'r') as f:
+		cache_dir = model_path("qwen3")
+		with open(model_path("model_name"), 'r') as f:
 			model_name = f.read()
 			self.model_name = model_name
 		self.embedder = Qwen3VLEmbedder(model_name_or_path=model_name, cache_dir=cache_dir)
@@ -446,15 +447,15 @@ class Clip:
 	def __init__(self, cuda, cuda_core, trust_remote_code: bool):
 		self.executor = ThreadPoolExecutor()
 
-		if path.exists('./models/openai_clip'):
+		if path.exists(model_path("openai_clip")):
 			self.clip = ClipInferenceOpenAI(cuda, cuda_core)
-		elif path.exists('./models/openclip'):
+		elif path.exists(model_path("openclip")):
 			self.clip = ClipInferenceOpenCLIP(cuda, cuda_core)
-		elif path.exists('./models/siglip'):
+		elif path.exists(model_path("siglip")):
 			self.clip = ClipInferenceSigCLIP(cuda, cuda_core, trust_remote_code)
-		elif path.exists('./models/colpali_engine_model'):
+		elif path.exists(model_path("colpali_engine_model")):
 			self.clip = ClipInferenceColPaliEngine(cuda, cuda_core)
-		elif path.exists('./models/qwen3'):
+		elif path.exists(model_path("qwen3")):
 			self.clip = ClipInferenceQwen3()
 		else:
 			self.clip = ClipInferenceSentenceTransformers(cuda, cuda_core, trust_remote_code)
