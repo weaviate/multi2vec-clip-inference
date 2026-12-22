@@ -20,6 +20,7 @@ echo "10) MetaCLIP facebook/metaclip-2-worldwide-b32-384"
 echo "11) ModernVBERT/modernvbert-embed (ColPali engine)"
 echo "12) Qwen/Qwen3-VL-Embedding-2B"
 echo "13) Qwen/Qwen3-VL-Embedding-8B"
+echo "14) dnotitia/DNA-VL-STEER-2B"
 echo
 read -p "Enter your choice: " choice
 
@@ -40,6 +41,7 @@ case $choice in
   11) MODEL_NAME="ModernVBERT/modernvbert-embed" ;;
   12) MODEL_NAME="Qwen/Qwen3-VL-Embedding-2B" ;;
   13) MODEL_NAME="Qwen/Qwen3-VL-Embedding-8B" ;;
+  14) MODEL_NAME="dnotitia/DNA-VL-STEER-2B" ;;
   *)
     echo "Invalid choice!"
     exit 1
@@ -71,7 +73,7 @@ elif [[ $choice -eq 7 ]] || [[ $choice -eq 8 ]] || [[ $choice -eq 9 ]]; then
   SIGLIP_MODEL_NAME=$MODEL_NAME ./download.py
 elif [[ $choice -eq 11 ]]; then
   COLPALI_ENGINE_MODEL_NAME=$MODEL_NAME ./download.py
-elif [[ $choice -eq 12 ]] || [[ $choice -eq 13 ]]; then
+elif [[ $choice -eq 12 ]] || [[ $choice -eq 13 ]] || [[ $choice -eq 14 ]]; then
   QWEN_ENGINE_MODEL_NAME=$MODEL_NAME ./download.py
 fi
 
