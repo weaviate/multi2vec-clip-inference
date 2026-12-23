@@ -42,6 +42,8 @@ jobs:
             model_tag_name: ModernVBERT-modernvbert-embed
           - qwen_engine_model_name: Qwen/Qwen3-VL-Embedding-2B
             model_tag_name: Qwen-Qwen3-VL-Embedding-2B
+          - qwen_engine_model_name: dnotitia/DNA-VL-STEER-2B
+            model_tag_name: dnotitia-DNA-VL-STEER-2B
     env:
       LOCAL_REPO: multi2vec-clip
       REMOTE_REPO: semitechnologies/multi2vec-clip
