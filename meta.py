@@ -25,6 +25,10 @@ class Meta:
     elif path.exists(model_path("qwen3")):
       with open(path.join(model_path("qwen3"), "config.json")) as config_file:
         self._config = json.load(config_file)
+    elif path.exists(model_path("embedding_gemma")):
+      # EmbeddingGemma Models
+      with open(path.join(model_path("embedding_gemma"), "config.json")) as config_file:
+        self._config = json.load(config_file)
     else:
       # Non OpenAI CLIP Models
       self._config = {
