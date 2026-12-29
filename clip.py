@@ -439,6 +439,57 @@ class ClipInferenceQwen3:
 		)
 
 
+class ClipInferenceEmbeddingGemma:
+	lock: Lock
+
+	def __init__(self, cuda, cuda_core):
+		self.lock = Lock()
+		device = 'cpu'
+		# The model must not run in float16, it returns NaN or degraded embeddings.
+		# bfloat16 is safe, but many times slower than float32 on CPU.
+		dtype = torch.float32
+		if cuda:
+			device = cuda_core
+			if torch.cuda.is_bf16_supported():
+				dtype = torch.bfloat16
+
+		self.model = SentenceTransformer(model_path("embedding_gemma"), device=device, model_kwargs={"dtype": dtype})
+
+	def vectorize(self, payload: ClipInput) -> ClipResult:
+		"""
+		Vectorize data from Weaviate.
+
+		Parameters
+		----------
+		payload : ClipInput
+			Input to the Clip model.
+
+		Returns
+		-------
+		ClipResult
+			The result of the model for both images and text.
+		"""
+
+		# The model's task prefixes are not applied to texts, because the request
+		# doesn't say whether a text is a query or a document.
+		text_vectors = []
+		if payload.texts:
+			with self.lock:
+				text_vectors = self.model.encode(payload.texts, convert_to_tensor=True).tolist()
+
+		image_vectors = []
+		if payload.images:
+			with self.lock:
+				image_files = [_parse_image(image) for image in payload.images]
+				# one image at a time, so that a vector doesn't depend on the rest of the batch
+				image_vectors = self.model.encode(image_files, batch_size=1, convert_to_tensor=True).tolist()
+
+		return ClipResult(
+			text_vectors=text_vectors,
+			image_vectors=image_vectors,
+		)
+
+
 class Clip:
 
 	clip: Union[ClipInferenceOpenAI, ClipInferenceSentenceTransformers, ClipInferenceOpenCLIP]
@@ -457,6 +508,8 @@ class Clip:
 			self.clip = ClipInferenceColPaliEngine(cuda, cuda_core)
 		elif path.exists(model_path("qwen3")):
 			self.clip = ClipInferenceQwen3()
+		elif path.exists(model_path("embedding_gemma")):
+			self.clip = ClipInferenceEmbeddingGemma(cuda, cuda_core)
 		else:
 			self.clip = ClipInferenceSentenceTransformers(cuda, cuda_core, trust_remote_code)
 

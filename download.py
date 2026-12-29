@@ -44,6 +44,14 @@ if qwen_engine_model_name is not None and qwen_engine_model_name != "":
     f.write(f"{qwen_engine_model_name}")
   sys.exit(0)
 
+embedding_gemma_model_name = os.getenv('EMBEDDING_GEMMA_MODEL_NAME')
+if embedding_gemma_model_name is not None and embedding_gemma_model_name != "":
+  logging.info(f"Downloading EmbeddingGemma model {embedding_gemma_model_name}")
+  # only texts and images are vectorized, so the audio encoder is left out
+  model = SentenceTransformer(embedding_gemma_model_name, device="cpu", config_kwargs={"audio_config": None})
+  model.save(model_path("embedding_gemma"))
+  sys.exit(0)
+
 colpali_engine_model_name = os.getenv('COLPALI_ENGINE_MODEL_NAME')
 if colpali_engine_model_name is not None and colpali_engine_model_name != "":
   logging.info(f"Downloading colpali engine model {colpali_engine_model_name}")

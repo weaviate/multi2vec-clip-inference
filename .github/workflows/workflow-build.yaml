@@ -44,6 +44,8 @@ jobs:
             model_tag_name: Qwen-Qwen3-VL-Embedding-2B
           - qwen_engine_model_name: dnotitia/DNA-VL-STEER-2B
             model_tag_name: dnotitia-DNA-VL-STEER-2B
+          - embedding_gemma_model_name: google/embeddinggemma-2
+            model_tag_name: google-embeddinggemma-2
     env:
       LOCAL_REPO: multi2vec-clip
       REMOTE_REPO: semitechnologies/multi2vec-clip
@@ -55,6 +57,7 @@ jobs:
       SIGLIP_MODEL_NAME: ${{matrix.siglip_model_name}}
       COLPALI_ENGINE_MODEL_NAME: ${{matrix.colpali_engine_model_name}}
       QWEN_ENGINE_MODEL_NAME: ${{matrix.qwen_engine_model_name}}
+      EMBEDDING_GEMMA_MODEL_NAME: ${{matrix.embedding_gemma_model_name}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/free-disk-space
